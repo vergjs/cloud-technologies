@@ -55,6 +55,7 @@ jobs:
         with:
           context: .
           file: lab-2/backend/Dockerfile
+          build-args: PYTHON_IMAGE=python:3.12.2-bookworm
           load: true
           tags: lab3-backend:ci
           cache-from: type=gha,scope=lab3-backend
