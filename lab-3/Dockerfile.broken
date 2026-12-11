@@ -1,0 +1,4 @@
+# Для демонстрации 3★. Отличается от рабочего релиза командой запуска.
+ARG BASE=lab3-backend:initial
+FROM ${BASE}
+CMD ["python", "-c", "raise SystemExit('lab3: startup failed')"]

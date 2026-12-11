@@ -1,0 +1,33 @@
+name: lab3
+services:
+  db:
+    extends:
+      file: ../lab-2/docker-compose.yml
+      service: db
+  backend:
+    image: ${BACKEND_IMAGE:?укажите образ бэкенда}
+    environment:
+      DB_HOST: db
+      DB_NAME: ${DB_NAME:-todo}
+      DB_USER: ${DB_USER:-todo}
+      DB_PASSWORD: ${DB_PASSWORD:?задайте пароль БД}
+      INSTANCE_ID: ${RELEASE_ID:?укажите версию}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [frontend-net, backend-net]
+    restart: unless-stopped
+  frontend:
+    image: ${FRONTEND_IMAGE:?укажите образ фронтенда}
+    ports: ["127.0.0.1:18083:8080"]
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks: [frontend-net]
+    restart: unless-stopped
+volumes:
+  pgdata:
+networks:
+  frontend-net:
+  backend-net:
+    internal: true
