@@ -48,15 +48,17 @@ lab-3/scripts/release.py deploy local-v1 lab3-backend:initial lab3-frontend:fixe
 
 ## 3★. Сбой и откат
 
-После проверенного локального деплоя создать контрольную задачу и развернуть вариант с ошибкой старта. Эксперимент затрагивает только проект lab3.
+После успешного деплоя взять образы текущей версии из файла состояния. Команды работают и с локальными тегами, и с digest из GHCR. Если контрольная задача уже есть, пропустить POST. Эксперимент затрагивает только проект lab3.
 
 ```bash
 export DOCKER_CONTEXT=colima-lab3
 curl -fsS -X POST -H 'Content-Type: application/json' \
   -d '{"text":"Проверка отката lab3"}' http://127.0.0.1:18083/api/tasks
-docker-buildx build --load --build-arg BASE=lab3-backend:initial \
-  -t lab3-backend:broken - < lab-3/Dockerfile.broken
-lab-3/scripts/release.py deploy broken lab3-backend:broken lab3-frontend:fixed
+backend=$(jq -er '.current[1]' lab-3/.run/release.json)
+frontend=$(jq -er '.current[2]' lab-3/.run/release.json)
+docker-buildx build --load --build-arg BASE="$backend" \
+  -t lab3-backend:broken-ghcr - < lab-3/Dockerfile.broken
+lab-3/scripts/release.py deploy broken-ghcr lab3-backend:broken-ghcr "$frontend"
 ```
 
 При ошибке готовности команда завершается с ненулевым кодом. Снять состояние и запустить откат:
