@@ -1,0 +1,14 @@
+name: Lab 3 — bad example
+on:
+  workflow_dispatch:
+  push:
+    branches: [demo/lab3-bad]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build --no-cache -f lab-2/backend/Dockerfile -t todo:latest .
+      - run: docker image ls todo
